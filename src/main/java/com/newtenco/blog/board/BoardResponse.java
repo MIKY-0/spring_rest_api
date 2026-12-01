@@ -4,7 +4,6 @@ import java.sql.Timestamp;
 
 public class BoardResponse {
 
-    // 게시글 목록 DTO 클래스
     public record ListDTO(Integer id, String title, String content, String username, Timestamp createdAt) {
 
         public ListDTO(Board board) {
@@ -12,5 +11,10 @@ public class BoardResponse {
         }
     }
 
+    public record DetailDTO(Integer id, String title, String content, Integer userId, String username) {
 
+        public DetailDTO(Board board) {
+            this(board.getId(), board.getTitle(), board.getContent(), board.getUser().getId(), board.getUser().getUsername());
+        }
+    }
 }
