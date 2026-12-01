@@ -33,8 +33,8 @@ class BoardControllerTest {
         mvc.perform(get("/api/not-exists"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.msg").value("존재하지 않는 경로입니다"))
-                .andExpect(jsonPath("$.body.code").value("RESOURCE_NOT_FOUND"))
+                .andExpect(jsonPath("$.msg").value("요청한 주소를 찾을 수 없습니다"))
+                .andExpect(jsonPath("$.body.code").value("API_NOT_FOUND"))
                 .andExpect(jsonPath("$.body.errors").isEmpty());
     }
 }
