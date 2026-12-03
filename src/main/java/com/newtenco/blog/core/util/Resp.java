@@ -1,5 +1,6 @@
 package com.newtenco.blog.core.util;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
@@ -8,6 +9,11 @@ public record Resp<T>(Integer status, String msg, T body) {
 
     public static <B> ResponseEntity<Resp<B>> ok(B body) {
         return ResponseEntity.ok(new Resp<>(200, "성공", body));
+    }
+
+    // 응답 헤더를 함께 보내는 성공 응답
+    public static <B> ResponseEntity<Resp<B>> ok(B body, HttpHeaders headers) {
+        return ResponseEntity.ok().headers(headers).body(new Resp<>(200, "성공", body));
     }
 
     // 실패 응답(입력값 오류 목록이 없을 때). 빈 목록을 채워 아래 fail()에 넘긴다
