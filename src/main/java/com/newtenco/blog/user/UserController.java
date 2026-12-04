@@ -1,11 +1,13 @@
 package com.newtenco.blog.user;
 
+import com.newtenco.blog.core.security.LoginUser;
 import com.newtenco.blog.core.util.JwtUtil;
 import com.newtenco.blog.core.util.Resp;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,6 +31,12 @@ public class UserController {
         HttpHeaders headers = new HttpHeaders();
         headers.set(JwtUtil.HEADER, loginDTO.accessToken());
         return Resp.ok(loginDTO.user(), headers);
+    }
+
+    // 누구의 정보인지는 주소가 아니라 토큰으로 정한다
+    @GetMapping("/api/users/me")
+    public ResponseEntity<Resp<UserResponse.UserDTO>> me(@AuthenticationPrincipal LoginUser loginUser) {
+        return Resp.ok(userService.내정보(loginUser.id()));
     }
 
     @GetMapping("/check-username")

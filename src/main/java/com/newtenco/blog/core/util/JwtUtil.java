@@ -2,6 +2,8 @@ package com.newtenco.blog.core.util;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.interfaces.DecodedJWT;
+import com.newtenco.blog.core.security.LoginUser;
 import com.newtenco.blog.user.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -44,5 +46,15 @@ public class JwtUtil {
                 .sign(algorithm);
         // 앞에 "Bearer "를 붙여 돌려준다. 클라이언트는 받은 값을 그대로 Authorization 헤더에 넣는다
         return TOKEN_PREFIX + jwt;
+    }
+
+    // 받은 토큰("Bearer "를 뗀 것)의 서명과 만료 시각을 create()와 같은 algorithm으로 확인한다
+    // 확인에 실패하면 JWTVerificationException 계열 예외를 그대로 던진다
+    // 실패한 요청을 어떻게 다룰지는 이 메서드를 부른 쪽이 정한다
+    public LoginUser verify(String jwt) {
+        DecodedJWT decoded = JWT.require(algorithm).build().verify(jwt);
+        Integer id = decoded.getClaim("id").asInt();
+        String username = decoded.getSubject();
+        return new LoginUser(id, username);
     }
 }
