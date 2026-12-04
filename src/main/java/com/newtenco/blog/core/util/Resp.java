@@ -30,6 +30,13 @@ public record Resp<T>(Integer status, String msg, T body) {
                 .body(new Resp<>(errorCode.getStatus().value(), errorCode.getMessage(), body));
     }
 
+    // ResponseEntity를 돌려줄 수 없는 필터 단계에서 쓸 실패 본문을 만든다
+    // fail()이 만드는 본문과 모양이 같다
+    public static Resp<ErrorBody> failBody(ErrorCode errorCode) {
+        ErrorBody body = new ErrorBody(errorCode.name(), List.of());
+        return new Resp<>(errorCode.getStatus().value(), errorCode.getMessage(), body);
+    }
+
     // 실패할 때 body의 모양: {"code": "...", "errors": [...]}
     public record ErrorBody(String code, List<FieldErrorDTO> errors) {
     }
