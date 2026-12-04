@@ -38,6 +38,12 @@ public class UserService {
         return new UserResponse.LoginDTO(accessToken, new UserResponse.UserDTO(user));
     }
 
+    public UserResponse.UserDTO 내정보(Integer id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
+        return new UserResponse.UserDTO(user);
+    }
+
     public UserResponse.AvailableDTO 유저네임중복체크(String username) {
         boolean available = !userRepository.existsByUsername(username);
         return new UserResponse.AvailableDTO(available);
