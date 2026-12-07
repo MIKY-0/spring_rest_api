@@ -2,6 +2,8 @@ package com.newtenco.blog.board;
 
 import com.newtenco.blog.core.handler.ApiException;
 import com.newtenco.blog.core.util.ErrorCode;
+import com.newtenco.blog.user.User;
+import com.newtenco.blog.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class BoardService {
 
     private final BoardRepository boardRepository;
+    private final UserRepository userRepository;
 
     public BoardResponse.PageDTO 글목록(Integer page, String keyword) {
         if (page < 0) {
@@ -28,5 +31,36 @@ public class BoardService {
         Board board = boardRepository.findByIdJoinUser(id)
                 .orElseThrow(() -> new ApiException(ErrorCode.BOARD_NOT_FOUND));
         return new BoardResponse.DetailDTO(board);
+    }
+
+    @Transactional
+    public BoardResponse.DetailDTO 글쓰기(BoardRequest.SaveDTO reqDTO, Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
+        Board board = boardRepository.save(reqDTO.toEntity(user));
+        return new BoardResponse.DetailDTO(board);
+    }
+
+    @Transactional
+    public BoardResponse.DetailDTO 글수정(Integer id, BoardRequest.UpdateDTO reqDTO, Integer userId) {
+        Board board = boardRepository.findByIdJoinUser(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.BOARD_NOT_FOUND));
+        // 글이 있는 것을 확인한 다음에 작성자를 비교한다
+        if (!board.getUser().getId().equals(userId)) {
+            throw new ApiException(ErrorCode.BOARD_FORBIDDEN);
+        }
+        // 값만 바꾼다. update 쿼리도 save()도 쓰지 않는다
+        board.update(reqDTO.title(), reqDTO.content());
+        return new BoardResponse.DetailDTO(board);
+    }
+
+    @Transactional
+    public void 글삭제(Integer id, Integer userId) {
+        Board board = boardRepository.findById(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.BOARD_NOT_FOUND));
+        if (!board.getUser().getId().equals(userId)) {
+            throw new ApiException(ErrorCode.BOARD_FORBIDDEN);
+        }
+        boardRepository.delete(board);
     }
 }
