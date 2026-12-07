@@ -27,10 +27,11 @@ public class BoardService {
         return new BoardResponse.PageDTO(boardRepository.findAllJoinUser(keyword, pageable));
     }
 
-    public BoardResponse.DetailDTO 글상세(Integer id) {
+    // loginUserId는 로그인하지 않은 요청이면 null이다
+    public BoardResponse.DetailDTO 글상세(Integer id, Integer loginUserId) {
         Board board = boardRepository.findByIdJoinUserAndReplies(id)
                 .orElseThrow(() -> new ApiException(ErrorCode.BOARD_NOT_FOUND));
-        return new BoardResponse.DetailDTO(board);
+        return new BoardResponse.DetailDTO(board, loginUserId);
     }
 
     @Transactional
@@ -38,7 +39,7 @@ public class BoardService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
         Board board = boardRepository.save(reqDTO.toEntity(user));
-        return new BoardResponse.DetailDTO(board);
+        return new BoardResponse.DetailDTO(board, userId);
     }
 
     @Transactional
@@ -51,7 +52,7 @@ public class BoardService {
         }
         // 값만 바꾼다. update 쿼리도 save()도 쓰지 않는다
         board.update(reqDTO.title(), reqDTO.content());
-        return new BoardResponse.DetailDTO(board);
+        return new BoardResponse.DetailDTO(board, userId);
     }
 
     @Transactional

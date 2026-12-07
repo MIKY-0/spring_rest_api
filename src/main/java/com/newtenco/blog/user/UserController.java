@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,6 +38,14 @@ public class UserController {
     @GetMapping("/api/users/me")
     public ResponseEntity<Resp<UserResponse.UserDTO>> me(@AuthenticationPrincipal LoginUser loginUser) {
         return Resp.ok(userService.내정보(loginUser.id()));
+    }
+
+    // 고칠 회원도 주소나 본문이 아니라 토큰으로 정한다
+    @PutMapping("/api/users/me")
+    public ResponseEntity<Resp<UserResponse.UserDTO>> update(
+            @AuthenticationPrincipal LoginUser loginUser,
+            @Valid @RequestBody UserRequest.UpdateDTO reqDTO) {
+        return Resp.ok(userService.내정보수정(reqDTO, loginUser.id()));
     }
 
     @GetMapping("/check-username")

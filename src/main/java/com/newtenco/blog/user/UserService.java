@@ -44,6 +44,18 @@ public class UserService {
         return new UserResponse.UserDTO(user);
     }
 
+    @Transactional
+    public UserResponse.UserDTO 내정보수정(UserRequest.UpdateDTO reqDTO, Integer userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
+        user.changeEmail(reqDTO.email());
+        // 비밀번호는 입력했을 때만 바꾸고, 저장하는 값은 회원가입처럼 BCrypt 해시다
+        if (reqDTO.isPasswordChange()) {
+            user.changePassword(passwordEncoder.encode(reqDTO.password()));
+        }
+        return new UserResponse.UserDTO(user);
+    }
+
     public UserResponse.AvailableDTO 유저네임중복체크(String username) {
         boolean available = !userRepository.existsByUsername(username);
         return new UserResponse.AvailableDTO(available);
