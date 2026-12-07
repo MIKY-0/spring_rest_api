@@ -36,4 +36,26 @@ public class UserRequest {
             @NotBlank(message = "비밀번호를 입력해주세요")
             String password) {
     }
+
+    // 내 정보 수정. 이메일은 꼭 받고, 비밀번호는 바꿀 때만 받는다
+    public record UpdateDTO(
+            @NotBlank(message = "이메일을 입력해주세요")
+            @Email(message = "이메일 형식이 올바르지 않습니다")
+            @Size(max = 30, message = "이메일은 30자 이하여야 합니다")
+            String email,
+
+            @Size(min = 4, max = 20, message = "비밀번호는 4~20자여야 합니다")
+            String password) {
+
+        // 비밀번호 칸을 비워 보낸 값("", 공백)은 "바꾸지 않음"이므로 null로 바꿔 둔다
+        public UpdateDTO {
+            if (password != null && password.isBlank()) {
+                password = null;
+            }
+        }
+
+        public boolean isPasswordChange() {
+            return password != null;
+        }
+    }
 }

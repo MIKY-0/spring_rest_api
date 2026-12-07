@@ -41,4 +41,14 @@ public class User {
         this.password = password;
         this.email = email;
     }
+
+    // 내 정보 수정. 유저네임은 바꾸지 않는다
+    public void changeEmail(String email) {
+        this.email = email;
+    }
+
+    // 암호화한 비밀번호만 받는다
+    public void changePassword(String encPassword) {
+        this.password = encPassword;
+    }
 }

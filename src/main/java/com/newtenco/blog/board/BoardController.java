@@ -28,9 +28,13 @@ public class BoardController {
         return Resp.ok(boardService.글목록(page, keyword));
     }
 
+    // 누구나 부르는 주소라 loginUser가 null일 수 있다(토큰이 없거나 확인에 실패한 요청)
     @GetMapping("/api/boards/{id}")
-    public ResponseEntity<Resp<BoardResponse.DetailDTO>> detail(@PathVariable("id") Integer id) {
-        return Resp.ok(boardService.글상세(id));
+    public ResponseEntity<Resp<BoardResponse.DetailDTO>> detail(
+            @AuthenticationPrincipal LoginUser loginUser,
+            @PathVariable("id") Integer id) {
+        Integer loginUserId = loginUser == null ? null : loginUser.id();
+        return Resp.ok(boardService.글상세(id, loginUserId));
     }
 
     // 작성자는 요청 본문이 아니라 토큰에서 꺼낸다
