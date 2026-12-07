@@ -13,6 +13,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
+
+import java.util.List;
 
 @RequiredArgsConstructor
 @Configuration
@@ -20,11 +26,34 @@ public class SecurityConfig {
 
     private final JwtUtil jwtUtil;
     private final SecurityErrorHandler securityErrorHandler;
+    private final RespCorsProcessor respCorsProcessor;
 
     // 비밀번호를 암호화하는 객체다. 회원가입과 로그인에서 주입받아 쓴다
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    // CORS 규칙을 만든다. 다른 출처의 화면이 이 API를 부를 때 이 규칙을 따른다
+    // 빈으로 등록하지 않는다
+    // 이 타입의 빈이 있으면 Spring Security가 모든 체인에 CorsFilter를 하나씩 더 넣는다
+    private CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        // 응답을 읽어도 되는 출처를 정한다
+        // 스킴·호스트·포트를 정확히 적고, 끝에 /를 붙이지 않는다
+        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        // 본 요청에 쓸 수 있는 메서드를 정한다
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        // 본 요청에 실을 수 있는 헤더를 정한다
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        // 화면의 JavaScript가 읽어도 되는 응답 헤더를 정한다
+        // 이 줄이 있어야 화면이 로그인 응답의 토큰을 읽는다
+        config.setExposedHeaders(List.of("Authorization"));
+
+        // 모든 주소에 같은 규칙을 쓴다
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 
     // H2 콘솔만 맡는 체인이다. dev 설정으로 실행할 때만 등록된다
@@ -43,6 +72,12 @@ public class SecurityConfig {
     @Bean
     @Order(2)
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        // CORS 규칙을 적용하는 필터를 직접 만든다. http.cors()가 만드는 필터와 같은 것이다
+        // 거절 응답은 RespCorsProcessor가 쓰도록 바꿔 끼운다
+        // 사전 요청은 토큰을 확인하는 JwtAuthenticationFilter에 닿기 전에 이 필터에서 응답을 받는다
+        CorsFilter corsFilter = new CorsFilter(corsConfigurationSource());
+        corsFilter.setCorsProcessor(respCorsProcessor);
+        http.addFilter(corsFilter);
         http.csrf(csrf -> csrf.disable());
         http.formLogin(form -> form.disable());
         http.httpBasic(basic -> basic.disable());
