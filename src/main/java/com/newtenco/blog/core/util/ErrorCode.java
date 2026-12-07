@@ -20,6 +20,8 @@ public enum ErrorCode {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다"),
     BOARD_NOT_FOUND(HttpStatus.NOT_FOUND, "게시글을 찾을 수 없습니다"),
     BOARD_FORBIDDEN(HttpStatus.FORBIDDEN, "게시글 작성자만 수정하거나 삭제할 수 있습니다"),
+    REPLY_NOT_FOUND(HttpStatus.NOT_FOUND, "댓글을 찾을 수 없습니다"),
+    REPLY_FORBIDDEN(HttpStatus.FORBIDDEN, "댓글 작성자만 삭제할 수 있습니다"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버에 문제가 생겼습니다. 관리자에게 문의하세요");
 
     private final HttpStatus status;

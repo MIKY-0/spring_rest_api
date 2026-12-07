@@ -28,7 +28,7 @@ public class BoardService {
     }
 
     public BoardResponse.DetailDTO 글상세(Integer id) {
-        Board board = boardRepository.findByIdJoinUser(id)
+        Board board = boardRepository.findByIdJoinUserAndReplies(id)
                 .orElseThrow(() -> new ApiException(ErrorCode.BOARD_NOT_FOUND));
         return new BoardResponse.DetailDTO(board);
     }
@@ -43,7 +43,7 @@ public class BoardService {
 
     @Transactional
     public BoardResponse.DetailDTO 글수정(Integer id, BoardRequest.UpdateDTO reqDTO, Integer userId) {
-        Board board = boardRepository.findByIdJoinUser(id)
+        Board board = boardRepository.findByIdJoinUserAndReplies(id)
                 .orElseThrow(() -> new ApiException(ErrorCode.BOARD_NOT_FOUND));
         // 글이 있는 것을 확인한 다음에 작성자를 비교한다
         if (!board.getUser().getId().equals(userId)) {
