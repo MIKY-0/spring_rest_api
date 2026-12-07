@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>CORS 확인</title>
+</head>
+<body>
+<pre id="out"></pre>
+<script>
+    // CORS 확인용 화면이다. 다른 출처에서 열어 블로그 API(localhost:8080)를 부른다
+    const API = "http://localhost:8080";
+    const out = document.getElementById("out");
+    const print = (line) => out.textContent += line + "\n";
+
+    async function call(name, path, options) {
+        try {
+            const response = await fetch(API + path, options);
+            const json = await response.json();
+            print(`${name} -> ${response.status} ${json.msg}`);
+            return response;
+        } catch (e) {
+            print(`${name} -> ${e.name}: ${e.message}`);
+            return null;
+        }
+    }
+
+    async function run() {
+        print("화면 출처: " + location.origin);
+        await call("글 목록", "/api/boards");
+        const login = await call("로그인", "/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({username: "ssar", password: "1234"})
+        });
+        const token = login ? login.headers.get("Authorization") : null;
+        print("로그인 응답의 Authorization 헤더: " + token);
+
+        // 토큰을 읽었으면 요청의 Authorization 헤더에 실어 보낸다
+        await call("내 정보", "/api/users/me", token ? {headers: {"Authorization": token}} : {});
+        print("끝");
+    }
+
+    run();
+</script>
+</body>
+</html>
