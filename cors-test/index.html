@@ -34,6 +34,7 @@
         });
         const token = login ? login.headers.get("Authorization") : null;
         print("로그인 응답의 Authorization 헤더: " + token);
+
         // 토큰을 읽었으면 요청의 Authorization 헤더에 실어 보낸다
         await call("내 정보", "/api/users/me", token ? {headers: {"Authorization": token}} : {});
         print("끝");

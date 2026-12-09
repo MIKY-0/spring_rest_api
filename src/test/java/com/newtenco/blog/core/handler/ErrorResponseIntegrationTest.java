@@ -51,7 +51,7 @@ class ErrorResponseIntegrationTest {
     void methodNotAllowed() throws Exception {
         mockMvc.perform(put("/api/boards").header(JwtUtil.HEADER, loginToken()))
                 .andExpect(status().isMethodNotAllowed())
-                .andExpect(header().string("Allow", "GET"))
+                .andExpect(header().string("Allow", "GET, POST"))
                 .andExpect(jsonPath("$.status").value(405))
                 .andExpect(jsonPath("$.msg").value("지원하지 않는 요청 방식입니다"))
                 .andExpect(jsonPath("$.body.code").value("METHOD_NOT_ALLOWED"));
