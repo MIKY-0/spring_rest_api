@@ -97,6 +97,8 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/join", "/login", "/check-username").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/boards/**").permitAll()
+                // 관리자 주소는 /api/** 보다 먼저 적는다. 아래에 두면 /api/**에 먼저 걸려 로그인만 하면 통과한다
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll());
         return http.build();

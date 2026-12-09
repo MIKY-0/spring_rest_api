@@ -2,7 +2,10 @@ package com.newtenco.blog.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
+
+import java.util.Set;
 
 public class UserRequest {
 
@@ -57,5 +60,11 @@ public class UserRequest {
         public boolean isPasswordChange() {
             return password != null;
         }
+    }
+
+    // 관리자가 회원의 역할을 통째로 바꾼다. Role에 없는 이름은 JSON을 읽는 단계에서 거절된다
+    public record RolesDTO(
+            @NotEmpty(message = "역할을 하나 이상 골라주세요")
+            Set<Role> roles) {
     }
 }

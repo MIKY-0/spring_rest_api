@@ -15,6 +15,7 @@ import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -41,6 +42,7 @@ class LoginApiIntegrationTest {
                 .andExpect(jsonPath("$.body.id").value(1))
                 .andExpect(jsonPath("$.body.username").value("ssar"))
                 .andExpect(jsonPath("$.body.email").value("ssar@metacoding.com"))
+                .andExpect(jsonPath("$.body.roles[0]").value("USER"))
                 .andExpect(jsonPath("$.body.password").doesNotExist());
     }
 
@@ -60,9 +62,30 @@ class LoginApiIntegrationTest {
         assertThat(jwt.getSubject()).isEqualTo("ssar");
         assertThat(jwt.getClaim("id").asInt()).isEqualTo(1);
         assertThat(jwt.getClaim("username").asString()).isEqualTo("ssar");
+        assertThat(jwt.getClaim("roles").asList(String.class)).containsExactly("USER");
         assertThat(jwt.getClaim("password").isMissing()).isTrue();
         assertThat(Duration.between(jwt.getIssuedAtAsInstant(), jwt.getExpiresAtAsInstant()))
                 .isEqualTo(Duration.ofMinutes(30));
+
+        mockMvc.perform(get("/api/admin/hello").header(JwtUtil.HEADER, header))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("cos는 ADMIN으로 로그인하고 관리자 API에 접근할 수 있다")
+    void login_admin() throws Exception {
+        String header = mockMvc.perform(post("/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"cos","password":"1234"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.body.roles.length()").value(1))
+                .andExpect(jsonPath("$.body.roles[0]").value("ADMIN"))
+                .andReturn().getResponse().getHeader(JwtUtil.HEADER);
+
+        mockMvc.perform(get("/api/admin/hello").header(JwtUtil.HEADER, header))
+                .andExpect(status().isOk());
     }
 
     @Test

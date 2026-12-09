@@ -4,12 +4,14 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.newtenco.blog.core.security.LoginUser;
+import com.newtenco.blog.user.Role;
 import com.newtenco.blog.user.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 
 @Component
 public class JwtUtil {
@@ -35,9 +37,10 @@ public class JwtUtil {
         String jwt = JWT.create()
                 // sub(토큰의 주인): 유저네임
                 .withSubject(user.getUsername())
-                // 직접 정한 클레임: 회원 번호와 유저네임
+                // 직접 정한 클레임: 회원 번호, 유저네임, 역할 이름 목록
                 .withClaim("id", user.getId())
                 .withClaim("username", user.getUsername())
+                .withClaim("roles", user.roleList().stream().map(role -> role.name()).toList())
                 // iat(발급 시각)
                 .withIssuedAt(now)
                 // exp(만료 시각): 발급 시각에 설정의 유효 시간을 더한 값
@@ -55,6 +58,9 @@ public class JwtUtil {
         DecodedJWT decoded = JWT.require(algorithm).build().verify(jwt);
         Integer id = decoded.getClaim("id").asInt();
         String username = decoded.getSubject();
-        return new LoginUser(id, username);
+        // 역할을 담기 전(17장까지)에 발급한 토큰에는 roles가 없다. 역할이 없는 회원으로 본다
+        List<String> roles = decoded.getClaim("roles").asList(String.class);
+        List<Role> roleList = roles == null ? List.of() : roles.stream().map(name -> Role.valueOf(name)).toList();
+        return new LoginUser(id, username, roleList);
     }
 }
