@@ -1,5 +1,6 @@
 package com.newtenco.blog.user;
 
+import com.newtenco.blog.auth.RefreshTokenService;
 import com.newtenco.blog.core.security.LoginUser;
 import com.newtenco.blog.core.util.JwtUtil;
 import com.newtenco.blog.core.util.Resp;
@@ -31,6 +32,7 @@ public class UserController {
         UserResponse.LoginDTO loginDTO = userService.로그인(reqDTO);
         HttpHeaders headers = new HttpHeaders();
         headers.set(JwtUtil.HEADER, loginDTO.accessToken());
+        headers.set(RefreshTokenService.HEADER, loginDTO.refreshToken());
         return Resp.ok(loginDTO.user(), headers);
     }
 

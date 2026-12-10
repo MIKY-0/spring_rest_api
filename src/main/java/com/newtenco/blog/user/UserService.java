@@ -1,5 +1,6 @@
 package com.newtenco.blog.user;
 
+import com.newtenco.blog.auth.RefreshTokenService;
 import com.newtenco.blog.core.handler.ApiException;
 import com.newtenco.blog.core.util.ErrorCode;
 import com.newtenco.blog.core.util.JwtUtil;
@@ -16,6 +17,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final RefreshTokenService refreshTokenService;
 
     @Transactional
     public UserResponse.JoinDTO 회원가입(UserRequest.JoinDTO reqDTO) {
@@ -27,6 +29,8 @@ public class UserService {
         return new UserResponse.JoinDTO(user);
     }
 
+    // 리프레시 토큰을 저장하므로 쓰기 트랜잭션이다
+    @Transactional
     public UserResponse.LoginDTO 로그인(UserRequest.LoginDTO reqDTO) {
         User user = userRepository.findByUsername(reqDTO.username())
                 .orElseThrow(() -> new ApiException(ErrorCode.LOGIN_FAILED));
@@ -35,7 +39,8 @@ public class UserService {
             throw new ApiException(ErrorCode.LOGIN_FAILED);
         }
         String accessToken = jwtUtil.create(user);
-        return new UserResponse.LoginDTO(accessToken, new UserResponse.UserDTO(user));
+        String refreshToken = refreshTokenService.발급(user);
+        return new UserResponse.LoginDTO(accessToken, refreshToken, new UserResponse.UserDTO(user));
     }
 
     public UserResponse.UserDTO 내정보(Integer id) {
@@ -53,6 +58,9 @@ public class UserService {
         if (reqDTO.isPasswordChange()) {
             user.changePassword(passwordEncoder.encode(reqDTO.password()));
         }
+
+        // 옛 비밀번호로 받은 리프레시 토큰으로는 더 이상 로그인 상태를 이어 갈 수 없게 한다
+        refreshTokenService.모두폐기(userId);
         return new UserResponse.UserDTO(user);
     }
 

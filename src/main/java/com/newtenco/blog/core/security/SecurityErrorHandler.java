@@ -23,11 +23,15 @@ public class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDen
     // 객체를 JSON으로 바꾸는 객체다. Controller의 응답을 JSON으로 바꿀 때 쓰는 것과 같다
     private final JsonMapper jsonMapper;
 
-    // 인증 정보가 없는 요청이 막혔을 때 불린다(토큰 없음, 잘못된 토큰, 만료된 토큰)
+    // 인증 정보가 없는 요청이 막혔다. 만료된 토큰이면 재발급을 받을 수 있게 코드를 나눈다
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {
-        write(response, ErrorCode.LOGIN_REQUIRED);
+        if (request.getAttribute(JwtAuthenticationFilter.TOKEN_EXPIRED) != null) {
+            write(response, ErrorCode.ACCESS_TOKEN_EXPIRED);
+        } else {
+            write(response, ErrorCode.LOGIN_REQUIRED);
+        }
     }
 
     // 누구인지는 알지만 이 주소가 허락되지 않았을 때 불린다

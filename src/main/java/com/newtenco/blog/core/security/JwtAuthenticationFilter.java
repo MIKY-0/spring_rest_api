@@ -1,6 +1,7 @@
 package com.newtenco.blog.core.security;
 
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.newtenco.blog.core.util.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,6 +20,9 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    // 서명은 맞지만 만료된 토큰이었다는 표시. 401 응답을 쓰는 SecurityErrorHandler가 읽는다
+    public static final String TOKEN_EXPIRED = "tokenExpired";
+
     private final JwtUtil jwtUtil;
 
     @Override
@@ -34,8 +38,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         UsernamePasswordAuthenticationToken.authenticated(loginUser, null, loginUser.authorities());
                 // 만든 인증 정보를 SecurityContextHolder에 넣는다. 뒤의 주소 규칙과 Controller가 여기에서 꺼낸다
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+            } catch (TokenExpiredException e) {
+                // 만료된 토큰도 익명으로 넘기되, 만료였다는 표시를 요청에 남긴다
+                request.setAttribute(TOKEN_EXPIRED, true);
             } catch (JWTVerificationException e) {
-                // 위조·만료·형식 오류 토큰은 인증 정보를 넣지 않고 넘긴다. 익명 요청으로 처리된다
+                // 위조·형식 오류 토큰은 인증 정보를 넣지 않고 넘긴다. 익명 요청으로 처리된다
             }
         }
         filterChain.doFilter(request, response);
